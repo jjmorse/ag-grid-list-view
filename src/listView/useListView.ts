@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { GetRowHeight, IsFullWidthRow } from 'ag-grid-community';
 import type { ListViewConfig } from './types';
 import { ListViewCardRenderer } from './ListViewCardRenderer';
@@ -52,11 +52,6 @@ export function useListView<T>(
     return suggestedModeFromMediaQuery(window.matchMedia(`(max-width: ${breakpoint}px)`));
   });
 
-  // Tracks whether the current viewMode came from a manual override rather
-  // than the responsive suggestion. Cleared whenever the breakpoint is
-  // crossed, so the responsive suggestion regains control.
-  const manualOverrideActive = useRef(false);
-
   useEffect(() => {
     if (typeof window === 'undefined') {
       return;
@@ -64,10 +59,9 @@ export function useListView<T>(
     const mql = window.matchMedia(`(max-width: ${breakpoint}px)`);
 
     // Re-sync to the responsive suggestion whenever the breakpoint is
-    // crossed (matchMedia only fires 'change' when `matches` flips), and
-    // hand control back to the responsive suggestion.
+    // crossed (matchMedia only fires 'change' when `matches` flips), handing
+    // control back to the responsive suggestion after any manual override.
     const handleChange = (event: MediaQueryListEvent) => {
-      manualOverrideActive.current = false;
       setViewModeState(event.matches ? 'list' : 'table');
     };
 
@@ -76,7 +70,6 @@ export function useListView<T>(
   }, [breakpoint]);
 
   const setViewMode = useCallback((mode: ViewMode) => {
-    manualOverrideActive.current = true;
     setViewModeState(mode);
   }, []);
 
